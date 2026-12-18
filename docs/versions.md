@@ -1,0 +1,64 @@
+# Windows lab version inventory
+
+[Back to the README](../README.md) · [Windows ZIP](../artifacts/SQI-Windows-Lab.zip)
+
+The first published artifact is the unsigned Windows x64 lab build in commit `6b46468`. All three executables declare SQI package version **1.0.0**. The number comes from .NET dependency manifests. It carries no guarantee of stability or Windows qualification. This documentation update leaves the archive unchanged.
+
+## Runtime and build record
+
+- The three `*.runtimeconfig.json` files specify Microsoft.NETCore.App 10.0.0. The server also requests Microsoft.AspNetCore.App 10.0.0. These are runtime baselines. Install a supported 10.0.x servicing patch.
+- The original build used .NET SDK 10.0.405, runtime 10.0.16 and Release configuration. The projects target .NET 10 and the drive targets .NET 10 for Windows.
+- Build and test package pins include EF Core Design and ASP.NET Core MVC Testing 10.0.16, Microsoft.NET.Test.Sdk 17.14.1, xUnit 2.9.3 and xunit.runner.visualstudio 3.1.5.
+- The driver, malware engine, signature database, GnuPG and Windows OS build belong to the host. Exact versions were not established for a Windows pilot. Record them separately before testing.
+
+## Application and library versions
+
+Each column reflects the entries in that program's `SQI.FolderSecurity.<program>.deps.json` inside the ZIP. An em dash means that manifest omits the package. The SQLitePCLRaw version identifies the NuGet package. Check the native SQLite engine separately when auditing the deployed host.
+
+| Package | Version | Server | Drive | Provisioning |
+| --- | --- | :---: | :---: | :---: |
+| `SQI.FolderSecurity.Application` | 1.0.0 | Yes | Yes | Yes |
+| `SQI.FolderSecurity.Domain` | 1.0.0 | Yes | Yes | Yes |
+| `SQI.FolderSecurity.Drive` | 1.0.0 | — | Yes | — |
+| `SQI.FolderSecurity.Infrastructure` | 1.0.0 | Yes | — | Yes |
+| `SQI.FolderSecurity.Provisioning` | 1.0.0 | — | — | Yes |
+| `SQI.FolderSecurity.Server` | 1.0.0 | Yes | — | — |
+| `DokanNet` | 2.3.0.3 | — | Yes | — |
+| `libsodium` | 1.0.22 | Yes | — | — |
+| `LTRData.Extensions` | 1.0.19 | — | Yes | — |
+| `LTRData.Extensions.Native` | 1.0.19 | — | Yes | — |
+| `Microsoft.AspNetCore.Cryptography.Internal` | 10.0.16 | — | — | Yes |
+| `Microsoft.AspNetCore.Cryptography.KeyDerivation` | 10.0.16 | — | — | Yes |
+| `Microsoft.AspNetCore.Identity.EntityFrameworkCore` | 10.0.16 | Yes | — | Yes |
+| `Microsoft.Bcl.AsyncInterfaces` | 9.0.10 | — | Yes | — |
+| `Microsoft.Data.Sqlite.Core` | 10.0.16 | Yes | — | Yes |
+| `Microsoft.EntityFrameworkCore` | 10.0.16 | Yes | — | Yes |
+| `Microsoft.EntityFrameworkCore.Abstractions` | 10.0.16 | Yes | — | Yes |
+| `Microsoft.EntityFrameworkCore.Relational` | 10.0.16 | Yes | — | Yes |
+| `Microsoft.EntityFrameworkCore.Sqlite` | 10.0.16 | Yes | — | Yes |
+| `Microsoft.EntityFrameworkCore.Sqlite.Core` | 10.0.16 | Yes | — | Yes |
+| `Microsoft.Extensions.Caching.Abstractions` | 10.0.16 | — | — | Yes |
+| `Microsoft.Extensions.Caching.Memory` | 10.0.16 | — | — | Yes |
+| `Microsoft.Extensions.Configuration` | 10.0.16 | — | — | Yes |
+| `Microsoft.Extensions.Configuration.Abstractions` | 10.0.16 | — | — | Yes |
+| `Microsoft.Extensions.Configuration.Binder` | 10.0.16 | — | — | Yes |
+| `Microsoft.Extensions.DependencyInjection` | 10.0.16 | — | — | Yes |
+| `Microsoft.Extensions.DependencyInjection.Abstractions` | 10.0.16 | — | — | Yes |
+| `Microsoft.Extensions.DependencyModel` | 10.0.16 | Yes | — | Yes |
+| `Microsoft.Extensions.Diagnostics` | 10.0.16 | — | — | Yes |
+| `Microsoft.Extensions.Diagnostics.Abstractions` | 10.0.16 | — | — | Yes |
+| `Microsoft.Extensions.Hosting.WindowsServices` | 10.0.16 | Yes | — | — |
+| `Microsoft.Extensions.Identity.Core` | 10.0.16 | — | — | Yes |
+| `Microsoft.Extensions.Identity.Stores` | 10.0.16 | — | — | Yes |
+| `Microsoft.Extensions.Logging` | 10.0.16 | — | — | Yes |
+| `Microsoft.Extensions.Logging.Abstractions` | 10.0.16 | — | — | Yes |
+| `Microsoft.Extensions.Options` | 10.0.16 | — | — | Yes |
+| `Microsoft.Extensions.Options.ConfigurationExtensions` | 10.0.16 | — | — | Yes |
+| `Microsoft.Extensions.Primitives` | 10.0.16 | — | — | Yes |
+| `Otp.NET` | 1.4.1 | Yes | — | — |
+| `Sodium.Core` | 1.4.1 | Yes | — | — |
+| `SQLitePCLRaw.bundle_e_sqlite3` | 2.1.14 | Yes | — | Yes |
+| `SQLitePCLRaw.core` | 2.1.14 | Yes | — | Yes |
+| `SQLitePCLRaw.lib.e_sqlite3` | 2.1.14 | Yes | — | Yes |
+| `SQLitePCLRaw.provider.e_sqlite3` | 2.1.14 | Yes | — | Yes |
+| `System.ServiceProcess.ServiceController` | 10.0.16 | Yes | — | — |
