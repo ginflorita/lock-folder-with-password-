@@ -6,16 +6,16 @@ Debian 13 x64, SDK 10.0.405, .NET 10.0.16. Local Release results for the lab rev
 | --- | --- |
 | Locked restore with NuGetAuditMode=all | Passed for nine projects |
 | Release build | 0 warnings, 0 errors |
-| dotnet test -c Release --no-build | 1 unit and 10 integration cases passed, 2 Windows cases skipped, 0 failed |
+| dotnet test -c Release --no-build | 1 unit and 18 integration cases passed, 2 Windows cases skipped, 0 failed |
 | Dependency report including transitive packages | No known vulnerable packages reported by the configured NuGet source |
-| Interactive console exercise with disposable credentials | Bootstrap, add employee and supervised recovery passed |
-| Kestrel with disposable certificate and verified local trust | HTTPS login page issued antiforgery token, anonymous file request returned 401 |
-| Drive protocol through the ASP.NET test server | OTP login, locked access denial, grant, list, read, temporary replacement, revision conflict and revocation passed |
+| Interactive console exercise with disposable credentials | Verified administrator bootstrap and recovery, auditor enrollment, and employee setup and recovery without a code |
+| Kestrel with disposable certificate and verified local trust | Signed in over HTTPS as a recovered employee with a blank code. Verified anonymous denial through the integration host |
+| Drive protocol through the ASP.NET test server | Employee sign-in without a code, administrator denial without MFA, locked access denial, grant, list, read, temporary replacement, revision conflict and revocation passed |
 | Version and policy checks | Scanner rejection rollback, uploads, delete, restore, lock, expiry, logout, membership, parent revision, restart isolation and access separation passed |
-| Synthetic dry run and offline GnuPG exercise | Manifest matched the fixture. Restored account database and key files matched originals byte for byte |
+| Previous 1.0.0 synthetic dry run and offline GnuPG exercise | Manifest matched the fixture. Restored account database and key files matched originals byte for byte |
 | Release cross-publish | Windows x64 Server, Drive and Provisioning compiled. Binaries are unsigned |
 
-The integration count includes eight filename inputs. The file workflow uses a test scanner that permits one synthetic payload. The simulated replacement uses HTTP requests, not an installed driver. The backup exercise used a synthetic account database without file editions. Test runner emitted a fallback temporary artifacts directory notice. CI definitions are present but remote CI has not run.
+The integration count includes eight filename cases and eight role combinations. Tests also cover an existing employee with a stored authenticator, MFA replay and termination of an employee session after promotion. The file workflow uses a test scanner that permits one synthetic payload. The simulated replacement uses HTTP requests, not an installed driver. The backup exercise used a synthetic account database without file editions. Test runner emitted a fallback temporary artifacts directory notice. CI definitions are present but remote CI has not run.
 
 ## Required Windows tests before any rollout
 

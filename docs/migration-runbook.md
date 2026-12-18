@@ -10,6 +10,6 @@ No automatic source migration, ACL changes, share removal or production cutover 
 
 ## Before considering a real pilot
 
-Require the acceptance checks in the [validation record](test-matrix.md) and sections 12–14 of the ZIP's `docs/blueprint.md`. Obtain the specific OS build, identity model, folder list, paths, ACLs, volume and share inventory, expected file sizes, traffic, user count, retention, downtime and owner approvals. Develop a separately reviewed migration executor with a resumable journal and explicit confirmation. Schedule maintenance, stop writes with authorization, reconcile changes, verify ACLs and secure every original copy and alias before access. A shortcut must contain no credentials.
+Require the acceptance checks in the [validation record](test-matrix.md). Obtain the specific OS build, identity model, folder list, paths, ACLs, volume and share inventory, expected file sizes, traffic, user count, retention, downtime and owner approvals. Develop a separately reviewed migration executor with a resumable journal and explicit confirmation. Schedule maintenance, stop writes with authorization, reconcile changes, verify ACLs and secure every original copy and alias before access. A shortcut must contain no credentials.
 
 On failure keep the service closed, preserve evidence and new edits and recover only to verified private storage. Never restore plaintext to a public location by default. Production requires IT signoff and a separate deployment decision.

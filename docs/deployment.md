@@ -9,6 +9,14 @@ Use an isolated disposable x64 VM with no real data. The simplest pilot is a sin
 3. Configure a certificate with a private key accessible to the server account and a trusted chain for localhost. A development certificate is appropriate only in a disposable development VM. A lab using the SDK can provision a local development certificate with the normal .NET dev-certs workflow. Never override certificate errors. For a managed certificate use Kestrel's Certificates/Default configuration via a restricted configuration provider.
 4. Run a maintained, updated ClamAV **clamd** on 127.0.0.1 port 3310 with INSTREAM enabled, scan limits above 8 MiB and appropriate archive/encrypted-file blocking policies. Do not expose that port to the LAN. Confirm ownership of the listening service. The protocol is local and unauthenticated. Missing or non-clean replies block uploads.
 
+## Upgrade an existing lab
+
+1. Close files and unmount drives. Stop the old server using Ctrl+C and take an [offline backup](backup-restore.md).
+2. Extract 1.1.0 into a new folder. Replace both the server and client applications. Keep the same server account and data location. If you previously used the default, leave `SQI_HOME` unset under that Windows account.
+3. Skip `init` and skip creating accounts that already exist. To add a new employee, run the `add-user` command below with a unique name while the server is stopped.
+4. Start the updated server. A 1.0.0 employee can sign in with their existing passphrase and no code. Administrator and auditor enrollments continue to work. Review the [role rules](adr/003-employee-login.md).
+5. If an administrator enrollment key was disclosed, stop the server and run `.\Server\SQI.FolderSecurity.Server.exe recover LabAdmin` under the same server account. Set a new passphrase, enroll the replacement authenticator privately and use a fresh code after restarting.
+
 ## Start from the extracted ZIP
 
 In a private interactive PowerShell console under the server identity, from the ZIP root, set SQI_HOME to the absolute path prepared above. Without an override the default is SQI-Development under the user profile's LocalApplicationData. Do not use a redirected profile. Avoid console recording and terminal scrollback capture during enrollment.
@@ -19,9 +27,9 @@ In a private interactive PowerShell console under the server identity, from the 
 .\Server\SQI.FolderSecurity.Server.exe
 ```
 
-Bootstrap applies migrations, prompts for a new passphrase twice and shows a private TOTP seed once. Each user must enroll a separate authenticator and enter a current code. Clear the terminal and wait for a fresh code after enrollment. Never email or log the seed. Stop the server cleanly before additional enrollment or supervised `recover NAME`. Recovery replaces password and authenticator. Validate the requester's identity independently.
+Bootstrap applies migrations and prompts for a new passphrase twice. The initial administrator also receives a private TOTP setup key. Only administrators and auditors enroll an authenticator. Employee creation and recovery use the passphrase alone. Clear the terminal and wait for a fresh code after enrollment. Never email or log the seed. Stop the server cleanly before additional enrollment or supervised `recover NAME`. Recovery resets the password and replaces privileged MFA enrollment or clears legacy employee enrollment. Validate the requester's identity independently.
 
-Open the local HTTPS portal on localhost port 5443. Sign in as LabAdmin. Under Administration create a password-protected folder with a unique passphrase and assign LabEditor List, Export, Write and Delete for editing. Restore is separate. Grant access on every required parent. Use a different password for every folder. The admin session needs fresh MFA within five minutes of changes. No login has implicit content access.
+Open the local HTTPS portal on localhost port 5443. Expand **Administrator or auditor sign-in** and use a fresh code to sign in as LabAdmin. Under Administration create a password-protected folder with a unique passphrase and assign LabEditor List, Export, Write and Delete for editing. Restore is separate. Grant access on every required parent. Use a different password for every folder. The admin session needs fresh MFA within five minutes of changes. No login has implicit content access.
 
 In a separate, non-elevated Windows employee desktop, select an unused drive letter and run the following from the client package.
 
@@ -29,7 +37,7 @@ In a separate, non-elevated Windows employee desktop, select an unused drive let
 .\Drive\SQI.FolderSecurity.Drive.exe https://localhost:5443 X
 ```
 
-Sign in as LabEditor. Select a locked folder to unlock it, then select the available folder to mount. In File Explorer open the new X drive. Keep the console open. Use short synthetic edits and confirm versions in the portal. Close all files before pressing Q. The portal and drive have separate sessions. Use administrator End sessions to revoke both.
+Sign in as LabEditor using only the username and password. To mount a drive as an administrator or auditor, append `--mfa` after the drive letter. Select a locked folder to unlock it, then select the available folder to mount. In File Explorer open the new X drive. Keep the console open. Use short synthetic edits and confirm versions in the portal. Close all files before pressing Q. The portal and drive have separate sessions. Use administrator End sessions to revoke both.
 
 ## Packaging and service target
 

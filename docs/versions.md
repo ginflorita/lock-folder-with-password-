@@ -2,12 +2,14 @@
 
 [Back to the README](../README.md) · [Windows ZIP](../artifacts/SQI-Windows-Lab.zip)
 
-The first published artifact is the unsigned Windows x64 lab build in commit `6b46468`. All three executables declare SQI package version **1.0.0**. The number comes from .NET dependency manifests. It carries no guarantee of stability or Windows qualification. This documentation update leaves the archive unchanged.
+**1.1.0 · Current unsigned Windows x64 lab build.** Employees use their username and passphrase in both clients. Administrator and auditor MFA remains mandatory. Replace both the server and client during upgrade. No database schema change is required. See the [role rules](adr/003-employee-login.md).
+
+**1.0.0 · Previous lab build.** Commit `6b46468` required an authenticator for all roles. The original ZIP had SHA-256 `7845d148be702333aa4f44517a861ce8fdbbffbc8e8c7c93a7a6799f7ea62aec`.
 
 ## Runtime and build record
 
 - The three `*.runtimeconfig.json` files specify Microsoft.NETCore.App 10.0.0. The server also requests Microsoft.AspNetCore.App 10.0.0. These are runtime baselines. Install a supported 10.0.x servicing patch.
-- The original build used .NET SDK 10.0.405, runtime 10.0.16 and Release configuration. The projects target .NET 10 and the drive targets .NET 10 for Windows.
+- The 1.1.0 build used .NET SDK 10.0.405, runtime 10.0.16 and Release configuration. The projects target .NET 10 and the drive targets .NET 10 for Windows.
 - Build and test package pins include EF Core Design and ASP.NET Core MVC Testing 10.0.16, Microsoft.NET.Test.Sdk 17.14.1, xUnit 2.9.3 and xunit.runner.visualstudio 3.1.5.
 - The driver, malware engine, signature database, GnuPG and Windows OS build belong to the host. Exact versions were not established for a Windows pilot. Record them separately before testing.
 
@@ -17,12 +19,12 @@ Each column reflects the entries in that program's `SQI.FolderSecurity.<program>
 
 | Package | Version | Server | Drive | Provisioning |
 | --- | --- | :---: | :---: | :---: |
-| `SQI.FolderSecurity.Application` | 1.0.0 | Yes | Yes | Yes |
-| `SQI.FolderSecurity.Domain` | 1.0.0 | Yes | Yes | Yes |
-| `SQI.FolderSecurity.Drive` | 1.0.0 | — | Yes | — |
-| `SQI.FolderSecurity.Infrastructure` | 1.0.0 | Yes | — | Yes |
-| `SQI.FolderSecurity.Provisioning` | 1.0.0 | — | — | Yes |
-| `SQI.FolderSecurity.Server` | 1.0.0 | Yes | — | — |
+| `SQI.FolderSecurity.Application` | 1.1.0 | Yes | Yes | Yes |
+| `SQI.FolderSecurity.Domain` | 1.1.0 | Yes | Yes | Yes |
+| `SQI.FolderSecurity.Drive` | 1.1.0 | — | Yes | — |
+| `SQI.FolderSecurity.Infrastructure` | 1.1.0 | Yes | — | Yes |
+| `SQI.FolderSecurity.Provisioning` | 1.1.0 | — | — | Yes |
+| `SQI.FolderSecurity.Server` | 1.1.0 | Yes | — | — |
 | `DokanNet` | 2.3.0.3 | — | Yes | — |
 | `libsodium` | 1.0.22 | Yes | — | — |
 | `LTRData.Extensions` | 1.0.19 | — | Yes | — |
