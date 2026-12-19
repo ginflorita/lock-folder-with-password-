@@ -2,23 +2,35 @@
 
 SQI Folder Security is a Windows 11 x64 lab prototype for opening protected folders in File Explorer. Employees sign in with a username and passphrase, then unlock an assigned folder with its own passphrase. The administrator uses the Windows account linked locally on the server. SQI has no administrator password or authenticator prompt. Auditors use a username and passphrase. The client mounts that folder as a drive in the current Windows session. Administrators manage access and review activity in a browser.
 
-**[Download the Windows lab ZIP · 7.4 MiB](https://github.com/ginflorita/lock-folder-with-password-/raw/refs/heads/main/artifacts/SQI-Windows-Lab.zip)** · [Setup guide](docs/deployment.md) · [Versions](docs/versions.md) · [Test results](docs/test-matrix.md)
+**[Download the Windows lab ZIP · 7.5 MiB](https://github.com/ginflorita/lock-folder-with-password-/raw/refs/heads/main/artifacts/SQI-Windows-Lab.zip)** · [Setup guide](docs/deployment.md) · [Versions](docs/versions.md) · [Test results](docs/test-matrix.md)
 
 > [!WARNING]
 > **Use dummy files in an isolated VM.** This unsigned build has yet to pass Windows driver and Microsoft Office testing. An editor can report a successful save before the server accepts the new version. Verify each change in the portal before closing the drive.
 
+## New in 1.4.0
+
+**Already using 1.3.0?** Save and close all documents, disconnect drives, stop the server with Ctrl+C and take an [offline backup](docs/backup-restore.md). Extract this ZIP into a fresh folder. Keep your Windows account, data location, HTTPS settings and approved client address. Start the new **Server\SQI.FolderSecurity.Server.exe** directly. Skip LabAdmin setup for an already linked owner. Open https://localhost:5443 and sign in with Windows. This update requires no database schema changes.
+
+- **Administration → Folder access** lets you search folders, select an account or group, and review its saved permissions. Your own account is marked **Administrator (you)**. The Windows owner still needs explicit file access.
+- **Hover, tap or tab to a ? button** for help. Press Escape to dismiss a tooltip. Employee app controls also include hover tips.
+- **View only** selects List and Export, including downloads. **Edit files** also selects Write. These presets replace the checkboxes on screen. Review the selections and choose **Save permissions** to apply them. Delete, Restore and Manage must be selected separately.
+- **Reset** returns to the saved selection. **Clear** only clears the editor. Removing a direct assignment requires **Remove access** and confirmation. Other permissions from groups can still apply. Saving a folder policy locks all protected folders for everybody. Ask users to save their work first.
+- **Accounts & groups** shows roles, memberships and employee setup instructions. Changing group membership signs that account out.
+
+![Example folder access editor with the Export tooltip open](docs/folder-access.png)
+
 ## Start the employee app
 
-1. Have IT start the **1.3.0 Server** and assign a test folder. See [first setup](#first-run-on-one-windows-vm) or [a second PC](docs/network.md).
+1. Have IT start the **1.4.0 Server** and assign a test folder. See [first setup](#first-run-on-one-windows-vm) or [a second PC](docs/network.md).
 2. Open the extracted **Employee** folder and double-click **SQI.FolderSecurity.Employee.exe** as a standard Windows user. Check the server address shown at the top.
 3. Sign in with your employee username and account passphrase. Choose **Unlock** and enter the separate folder passphrase. File Explorer opens automatically if you have drive access. Keep SQI open while you work.
 4. Save and verify your changes, close documents, then choose **Lock all** or **Sign out**. These controls affect this app session only.
 
 For a desktop shortcut, right-click the employee executable, choose **Show more options → Send to → Desktop (create shortcut)**. Leave the program files together.
 
-## Set up or upgrade LabAdmin
+## Set up LabAdmin or upgrade from 1.2.0 and earlier
 
-1. Close any old enrollment prompt with **Ctrl+C**. Stop the old lab server and make an [offline backup](docs/backup-restore.md) before upgrading. Extract 1.3.0 to a new directory. Use the same private Windows identity and data directory. See [Windows prerequisites](docs/deployment.md).
+1. Close any old enrollment prompt with **Ctrl+C**. Stop the old lab server and make an [offline backup](docs/backup-restore.md) before upgrading. Extract 1.4.0 to a new directory. Use the same private Windows identity and data directory. See [Windows prerequisites](docs/deployment.md).
 2. For the default lab setup, double-click **Set up LabAdmin.cmd** on the server. Check the displayed account and folder. Press **Y** only if they are correct. Setup links LabAdmin and starts the server. Leave the window open.
 3. From that Windows account open **https://localhost:5443** on the server and select **Open administration with Windows**. Use the regular username fields only for employees and auditors. Windows or the browser may request Windows credentials.
 4. For later starts use **Server\SQI.FolderSecurity.Server.exe** with the same Windows account, data location and certificate. Use the [manual commands](docs/deployment.md) for a custom owner name or data location.
@@ -45,16 +57,16 @@ Get-FileHash .\SQI-Windows-Lab.zip -Algorithm SHA256
 ```
 
 ```text
-1c157ad61f62c2e5f4944f60ee0d225458f0eb548dd0f035ba578639d83eccf8
+f4c60142893bc786c38d79a1e96985df09bf4c3db42bc6b7a4a1bc751e71949d
 ```
 
-The digest identifies this 1.3.0 lab ZIP. It cannot establish publisher identity.
+The digest identifies this 1.4.0 lab ZIP. It cannot establish publisher identity.
 
 ## Versions and requirements
 
 | Component | Version or requirement |
 | --- | --- |
-| SQI Server, Employee, Drive and Provisioning | **1.3.0** in the application manifests. Lab status, unsigned |
+| SQI Server, Employee, Drive and Provisioning | **1.4.0** in the application manifests. Lab status, unsigned |
 | Target | Windows 11 x64, `win-x64`, framework-dependent |
 | Runtime | [ASP.NET Core Runtime 10 x64](https://dotnet.microsoft.com/en-us/download/dotnet/10.0) for the server and .NET **Desktop Runtime 10 x64** for Employee. Use a supported security patch |
 | Build and test environment | .NET SDK 10.0.405, runtime 10.0.16, Debian 13 x64 |
@@ -89,8 +101,8 @@ These are the manual equivalents of setup plus creation of a test employee. Run 
 
 Open https://localhost:5443 on the server. Stop if the certificate is untrusted. Select **Open administration with Windows**.
 
-1. Create an empty password-protected folder named `LabFiles`. Give it a unique passphrase of at least 15 characters.
-2. Expand the folder under **Folder policies**. Select **LabEditor** and grant **List**, **Export**, **Write** and **Delete** for the edit-and-replace test. Select **Replace permissions**. **Restore** is a separate permission.
+1. Select **New folder** and create an empty password-protected folder named `LabFiles`. Give it a unique passphrase of at least 15 characters.
+2. In **Folder access**, choose **LabFiles**. Select **LabEditor** and grant **List**, **Export**, **Write** and **Delete** for the edit-and-replace test. Select **Save permissions**. **Restore** is a separate permission.
 3. For nested folders, grant the necessary access on every parent as well. Sign in again if the five-minute window for policy changes expires.
 
 ### 4. Mount the drive and verify a save
@@ -115,7 +127,7 @@ Each drive shows one flat folder. Offline editing, cross-folder moves and simult
 
 ## Verification and operations
 
-The recorded Release build had **0 errors and 0 warnings**. **46 tests passed, 2 Windows tests were skipped and 0 failed** on Linux. The integration tests simulated a temporary-file replacement through the server API using a test scanner. Windows sign-in used a test identity. Real Windows Integrated Authentication, the setup command file, desktop UI, actual Windows mounting, Word and Excel saves, real antivirus behavior, SMB isolation, multi-user load and signed installation remain open checks.
+The recorded Release build had **0 errors and 0 warnings**. **47 tests passed, 2 Windows tests were skipped and 0 failed** on Linux. The integration tests simulated a temporary-file replacement through the server API using a test scanner. Windows sign-in used a test identity. Real Windows Integrated Authentication, the setup command file, desktop UI, actual Windows mounting, Word and Excel saves, real antivirus behavior, SMB isolation, multi-user load and signed installation remain open checks.
 
 | Guide | Use it for |
 | --- | --- |

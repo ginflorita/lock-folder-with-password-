@@ -9,11 +9,15 @@ Use an isolated disposable x64 VM with no real data. The simplest pilot is a sin
 3. Configure a certificate with a private key accessible to the server account and a trusted chain for localhost. A development certificate is appropriate only in a disposable development VM. A lab using the SDK can provision a local development certificate with the normal .NET dev-certs workflow. Never override certificate errors. For a managed certificate use Kestrel's Certificates/Default configuration via a restricted configuration provider.
 4. Run a maintained, updated ClamAV **clamd** on 127.0.0.1 port 3310 with INSTREAM enabled, scan limits above 8 MiB and appropriate archive/encrypted-file blocking policies. Do not expose that port to the LAN. Confirm ownership of the listening service. The protocol is local and unauthenticated. Missing or non-clean replies block uploads.
 
+## Update an existing 1.3.0 lab
+
+Save and close files, disconnect drives and stop the previous server with Ctrl+C. Make an [offline backup](backup-restore.md). Extract 1.4.0 into a new folder. Leave the existing database and keys in their original location. Keep the same SQI_HOME setting, linked Windows identity and trusted certificate. Retain any approved network settings and update the new client's server.txt when needed. Start Server\SQI.FolderSecurity.Server.exe directly. No new enrollment is needed. Refresh the portal and check for **Folder access**. JavaScript is needed for the access editor, help controls and dialogs.
+
 ## Link the local Windows owner
 
 Finish prerequisites before starting. The lab assumes one private, interactive Windows account on the server. Protect the application and database from other Windows users. Any user able to operate the owner's unlocked Windows session can administer SQI. Do not deploy this build on a live file server.
 
-1. Close files, unmount drives and stop previous server or enrollment windows with Ctrl+C. Make an [offline backup](backup-restore.md) of any existing database and key ring. Download and extract 1.3.0 in a fresh directory.
+1. Close files, unmount drives and stop previous server or enrollment windows with Ctrl+C. Make an [offline backup](backup-restore.md) of any existing database and key ring. Download and extract 1.4.0 in a fresh directory.
 2. Keep the same Windows identity, certificate and SQI_HOME setting. The default location is %LOCALAPPDATA%\SQI-Development. For the default LabAdmin setup double-click **Set up LabAdmin.cmd** at the package root, verify the account and path, then press **Y**. This runs init and starts the server. Leave it open.
 3. Alternatively, run the following manual commands in a regular PowerShell window at the package root. For an existing administrator named differently, substitute that account's SQI name. This path also supports custom SQI_HOME settings. Preserve your existing setting before each command.
 

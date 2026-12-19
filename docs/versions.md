@@ -2,7 +2,9 @@
 
 [Back to the README](../README.md) · [Windows ZIP](../artifacts/SQI-Windows-Lab.zip)
 
-**1.3.0 · Current unsigned Windows x64 lab build.** One Windows owner replaces the previous administrator passphrase and app authenticator. Initial setup binds the owner locally, including upgrades from 1.2.0. Employees and auditors use SQI passwords. Setup updates the account records in the existing schema. Back up before upgrading. See [deployment](deployment.md) and [access rules](adr/003-employee-login.md).
+**1.4.0 · Current unsigned Windows x64 lab build.** New folder permission editor, account and group views, help for mouse, keyboard and touch, explicit access removal and employee app tooltips. Windows account linking and the database schema remain unchanged from 1.3.0.
+
+**1.3.0 · Previous lab build.** Commit 2ebb8b2 had ZIP SHA-256 1c157ad61f62c2e5f4944f60ee0d225458f0eb548dd0f035ba578639d83eccf8. One Windows owner replaces the previous administrator passphrase and app authenticator. Initial setup binds the owner locally, including upgrades from 1.2.0. Employees and auditors use SQI passwords. Setup updates the account records in the existing schema. Back up before upgrading. See [deployment](deployment.md) and [access rules](adr/003-employee-login.md).
 
 **1.2.0 · Previous lab build.** Commit e73a548 had ZIP SHA-256 b6b9d356ebbf18c2d5f978f3d11a0748b35b58ab56ceedf6b6e5d530d8947469. Adds a WPF employee app with automatic drive selection, File Explorer launch, Lock all and sign-out. Optional network settings restrict a second HTTPS listener to specific client IP addresses. Upgrade the server and clients together. The database schema is unchanged. See [network configuration](network.md) and [Windows validation](test-matrix.md).
 
@@ -13,7 +15,7 @@
 ## Runtime and build record
 
 - The four `*.runtimeconfig.json` files specify Microsoft.NETCore.App 10.0.0. Employee also requests Microsoft.WindowsDesktop.App 10.0.0. The server requests Microsoft.AspNetCore.App 10.0.0. These are runtime baselines. Install a supported 10.0.x servicing patch.
-- The 1.3.0 build used .NET SDK 10.0.405, runtime 10.0.16 and Release configuration. The projects target .NET 10 and the drive and employee clients target .NET 10 for Windows.
+- The 1.4.0 build used .NET SDK 10.0.405, runtime 10.0.16 and Release configuration. The projects target .NET 10 and the drive and employee clients target .NET 10 for Windows.
 - Build and test package pins include EF Core Design and ASP.NET Core MVC Testing 10.0.16, Microsoft.NET.Test.Sdk 17.14.1, xUnit 2.9.3 and xunit.runner.visualstudio 3.1.5.
 - The driver, malware engine, signature database, GnuPG and Windows OS build belong to the host. Exact versions were not established for a Windows pilot. Record them separately before testing.
 
@@ -23,13 +25,13 @@ Each column reflects the entries in that program's `SQI.FolderSecurity.<program>
 
 | Package | Version | Server | Employee | Drive | Provisioning |
 | --- | --- | :---: | :---: | :---: | :---: |
-| `SQI.FolderSecurity.Application` | 1.3.0 | Yes | Yes | Yes | Yes |
-| `SQI.FolderSecurity.Domain` | 1.3.0 | Yes | Yes | Yes | Yes |
-| `SQI.FolderSecurity.Drive` | 1.3.0 | — | — | Yes | — |
-| `SQI.FolderSecurity.Employee` | 1.3.0 | — | Yes | — | — |
-| `SQI.FolderSecurity.Infrastructure` | 1.3.0 | Yes | — | — | Yes |
-| `SQI.FolderSecurity.Provisioning` | 1.3.0 | — | — | — | Yes |
-| `SQI.FolderSecurity.Server` | 1.3.0 | Yes | — | — | — |
+| `SQI.FolderSecurity.Application` | 1.4.0 | Yes | Yes | Yes | Yes |
+| `SQI.FolderSecurity.Domain` | 1.4.0 | Yes | Yes | Yes | Yes |
+| `SQI.FolderSecurity.Drive` | 1.4.0 | — | — | Yes | — |
+| `SQI.FolderSecurity.Employee` | 1.4.0 | — | Yes | — | — |
+| `SQI.FolderSecurity.Infrastructure` | 1.4.0 | Yes | — | — | Yes |
+| `SQI.FolderSecurity.Provisioning` | 1.4.0 | — | — | — | Yes |
+| `SQI.FolderSecurity.Server` | 1.4.0 | Yes | — | — | — |
 | `DokanNet` | 2.3.0.3 | — | Yes | Yes | — |
 | `libsodium` | 1.0.22 | Yes | — | — | — |
 | `LTRData.Extensions.Native` | 1.0.19 | — | Yes | Yes | — |
