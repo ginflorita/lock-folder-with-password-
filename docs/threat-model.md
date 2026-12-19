@@ -5,7 +5,7 @@ Protect file bytes, names, versions, identity records, verifier hashes, sessions
 | Attack | Required controls before release |
 | --- | --- |
 | Employee guesses IDs or reuses a colleague's unlock | Check object and ancestor policy on every operation, bind grants to session, invalidate stale revisions and avoid metadata disclosure |
-| Network interception, CSRF or password guessing | Trusted TLS, secure cookies, antiforgery checks, bounded sessions, MFA for privileged actions, throttling and redacted audit events |
+| Network interception, CSRF or password guessing | Trusted TLS, secure cookies, antiforgery checks, bounded sessions, local Windows owner verification, five-minute freshness checks, throttling and redacted audit events |
 | Direct UNC access or path escape | Verify all share aliases and inherited ACLs, use server-generated storage names and reject traversal, streams, links and reparse escapes |
 | Malicious upload, concurrent overwrite or interruption | Restrict sizes, quarantine pending scan, stage privately, compare versions, commit atomically and reconcile orphaned data |
 | Stolen disk, ransomware or backup exposure | Encrypt host and isolated backups, restrict keys and rehearse consistent restoration of files, SQLite and policies |

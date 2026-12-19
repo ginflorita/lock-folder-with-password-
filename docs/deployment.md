@@ -9,27 +9,36 @@ Use an isolated disposable x64 VM with no real data. The simplest pilot is a sin
 3. Configure a certificate with a private key accessible to the server account and a trusted chain for localhost. A development certificate is appropriate only in a disposable development VM. A lab using the SDK can provision a local development certificate with the normal .NET dev-certs workflow. Never override certificate errors. For a managed certificate use Kestrel's Certificates/Default configuration via a restricted configuration provider.
 4. Run a maintained, updated ClamAV **clamd** on 127.0.0.1 port 3310 with INSTREAM enabled, scan limits above 8 MiB and appropriate archive/encrypted-file blocking policies. Do not expose that port to the LAN. Confirm ownership of the listening service. The protocol is local and unauthenticated. Missing or non-clean replies block uploads.
 
-## Upgrade an existing lab
+## Link the local Windows owner
 
-1. Close files and unmount drives. Stop the old server using Ctrl+C and take an [offline backup](backup-restore.md).
-2. Extract 1.2.0 into a new folder. Replace both the server and client applications. Keep the same server account and data location. If you previously used the default, leave `SQI_HOME` unset under that Windows account.
-3. Skip `init` and skip creating accounts that already exist. To add a new employee, run the `add-user` command below with a unique name while the server is stopped.
-4. Start the updated server. A 1.0.0 employee can sign in with their existing passphrase and no code. Administrator and auditor enrollments continue to work. Review the [role rules](adr/003-employee-login.md).
-5. If an administrator enrollment key was disclosed, stop the server and run `.\Server\SQI.FolderSecurity.Server.exe recover LabAdmin` under the same server account. Set a new passphrase, enroll the replacement authenticator privately and use a fresh code after restarting.
+Finish prerequisites before starting. The lab assumes one private, interactive Windows account on the server. Protect the application and database from other Windows users. Any user able to operate the owner's unlocked Windows session can administer SQI. Do not deploy this build on a live file server.
 
-## Start from the extracted ZIP
+1. Close files, unmount drives and stop previous server or enrollment windows with Ctrl+C. Make an [offline backup](backup-restore.md) of any existing database and key ring. Download and extract 1.3.0 in a fresh directory.
+2. Keep the same Windows identity, certificate and SQI_HOME setting. The default location is %LOCALAPPDATA%\SQI-Development. For the default LabAdmin setup double-click **Set up LabAdmin.cmd** at the package root, verify the account and path, then press **Y**. This runs init and starts the server. Leave it open.
+3. Alternatively, run the following manual commands in a regular PowerShell window at the package root. For an existing administrator named differently, substitute that account's SQI name. This path also supports custom SQI_HOME settings. Preserve your existing setting before each command.
 
-In a private interactive PowerShell console under the server identity, from the ZIP root, set SQI_HOME to the absolute path prepared above. Without an override the default is SQI-Development under the user profile's LocalApplicationData. Do not use a redirected profile. Avoid console recording and terminal scrollback capture during enrollment.
-
-```powershell
+~~~powershell
 .\Server\SQI.FolderSecurity.Server.exe init LabAdmin
-.\Server\SQI.FolderSecurity.Server.exe add-user LabEditor Employee
 .\Server\SQI.FolderSecurity.Server.exe
-```
+~~~
 
-Bootstrap applies migrations and prompts for a new passphrase twice. The initial administrator also receives a private TOTP setup key. Only administrators and auditors enroll an authenticator. Employee creation and recovery use the passphrase alone. Clear the terminal and wait for a fresh code after enrollment. Never email or log the seed. Stop the server cleanly before additional enrollment or supervised `recover NAME`. Recovery resets the password and replaces privileged MFA enrollment or clears legacy employee enrollment. Validate the requester's identity independently.
+On an empty or partially initialized lab database, setup creates a passwordless owner. On an existing database, it links the named active administrator, removes that account's old SQI password and clears the previous SQI authenticator records. Employee and auditor passphrases remain. Repeating init with the same linked name and Windows account is safe. A different owner, employee, suspended administrator or unknown name on an existing installation is rejected. Do not overwrite files or delete a database to resolve a sign-in failure.
 
-Open the local HTTPS portal on localhost port 5443. Expand **Administrator or auditor sign-in** and use a fresh code to sign in as LabAdmin. Under Administration create a password-protected folder with a unique passphrase and assign LabEditor List, Export, Write and Delete for editing. Restore is separate. Grant access on every required parent. Use a different password for every folder. The admin session needs fresh MFA within five minutes of changes. No login has implicit content access.
+Open https://localhost:5443 in Edge on the server and select **Open administration with Windows**. A Windows prompt depends on browser and domain policy. Never enter Windows credentials into the SQI employee form. Cancel unexpected prompts. Check local certificate trust and the configured browser policy with IT if sign-in fails. Do not bypass a warning or weaken Windows authentication policies. Sign out and use Windows again for high-risk changes after five minutes. Subsequent starts require only the server executable with the original account and settings.
+
+## Provision employees or auditors
+
+Stop the server first. From the package root use the linked owner account. Run only the commands you need.
+
+~~~powershell
+.\Server\SQI.FolderSecurity.Server.exe add-user LabEditor Employee
+.\Server\SQI.FolderSecurity.Server.exe add-user LabReviewer Auditor
+.\Server\SQI.FolderSecurity.Server.exe recover LabEditor
+~~~
+
+Each command prompts twice for a unique passphrase of at least 15 characters. Confirm the person's identity before recovery. The recover command works only for employee and auditor passwords. Owner access depends on Windows, including its recovery procedures. Restart the server after account changes.
+
+In Administration create a password-protected folder with a unique passphrase and assign LabEditor List, Export, Write and Delete for the edit-and-replace test. Restore is separate. Grant access on all required parents. Administrator access alone does not reveal file contents.
 
 ## Employee window
 
@@ -45,7 +54,7 @@ In a separate, non-elevated Windows employee desktop, select an unused drive let
 .\Drive\SQI.FolderSecurity.Drive.exe https://localhost:5443 X
 ```
 
-Sign in as LabEditor using only the username and password. To mount a drive as an administrator or auditor, append `--mfa` after the drive letter. Select a locked folder to unlock it, then select the available folder to mount. In File Explorer open the new X drive. Keep the console open. Use short synthetic edits and confirm versions in the portal. Close all files before pressing Q. The portal and drive have separate sessions. Use administrator End sessions to revoke both.
+Sign in as LabEditor using only the username and password. The administrator uses the local browser only. Select a locked folder to unlock it, then select the available folder to mount. In File Explorer open the new X drive. Keep the console open. Use short synthetic edits and confirm versions in the portal. Close all files before pressing Q. The portal and drive have separate sessions. Use administrator End sessions to revoke both.
 
 ## Packaging and service target
 

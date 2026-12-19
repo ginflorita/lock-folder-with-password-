@@ -6,19 +6,21 @@ Debian 13 x64, SDK 10.0.405, .NET 10.0.16. Local Release results for the lab rev
 | --- | --- |
 | Locked restore with NuGetAuditMode=all | Passed for ten projects |
 | Release build | 0 warnings, 0 errors |
-| dotnet test -c Release --no-build | 1 unit and 35 integration cases passed, 2 Windows cases skipped, 0 failed |
+| dotnet test -c Release --no-build | 1 unit and 45 integration cases passed, 2 Windows cases skipped, 0 failed |
 | Dependency report including transitive packages | No known vulnerable packages reported by the configured NuGet source |
-| Interactive console exercise with disposable credentials | Verified administrator bootstrap and recovery, auditor enrollment, and employee setup and recovery without a code |
-| Kestrel with disposable certificate and verified local trust | Signed in over HTTPS as a recovered employee with a blank code. Verified anonymous denial through the integration host |
-| HTTPS listener on two local interfaces in Linux | Verified localhost, employee sign-in via the approved private source, and rejection before HTTP from an unlisted source. Separate Windows PCs and Tailscale remain untested |
-| Drive protocol through the ASP.NET test server | Employee sign-in without a code, administrator denial without MFA, locked access denial, grant, list, Lock all, re-unlock, read, temporary replacement, revision conflict and revocation passed |
+| Empty and upgraded SQLite databases | Verified passwordless owner creation, removal of previous password and authenticator records, same-owner setup, rejection of account substitution and suspended owner |
+| Windows sign-in through the ASP.NET test server | Simulated Windows identities and endpoints. Correct user accepted, incorrect SID, remote request, missing antiforgery token, password-based admin login and remote admin cookie denied |
+| Kestrel with temporary certificate and synthetic database on Linux | Verified HTTPS login page without authenticator fields, Windows sign-in endpoint unavailable and anonymous drive denied |
+| Drive protocol through the ASP.NET test server | Employee sign-in, locked access denial, grant, list, Lock all, re-unlock, read, temporary replacement, revision conflict and revocation passed |
 | Version and policy checks | Scanner rejection rollback, uploads, delete, restore, lock, expiry, logout, membership, parent revision, restart isolation and access separation passed |
 | Previous 1.0.0 synthetic dry run and offline GnuPG exercise | Manifest matched the fixture. Restored account database and key files matched originals byte for byte |
 | Release cross-publish | Windows x64 Server, Employee, Drive and Provisioning compiled. Binaries are unsigned |
 
-Seventeen cases cover network policy and client URL parsing. The integration count also includes eight filename cases and eight role combinations. Tests also cover an existing employee with a stored authenticator, MFA replay and termination of an employee session after promotion. The file workflow uses a test scanner that permits one synthetic payload. The simulated replacement uses HTTP requests, not an installed driver. The backup exercise used a synthetic account database without file editions. Test runner emitted a fallback temporary artifacts directory notice. CI definitions are present but remote CI has not run.
+Tests include local address checks, client URL validation, role combinations and termination of an employee session after promotion. The file workflow uses a test scanner that permits one synthetic payload. The simulated replacement uses HTTP requests, not an installed driver. The backup exercise used a synthetic account database without file editions. Test runner emitted a fallback temporary artifacts directory notice. CI definitions are present but remote CI has not run.
 
 ## Required Windows tests before any rollout
+
+Run Set up LabAdmin.cmd under a dedicated, non-elevated Windows identity in a clean VM and on a backed-up lab upgrade. Verify Negotiate in Edge, wrong-account refusal, LAN denial, owner logout, fresh sign-in, employee provisioning, recovery and restart. Verify that a Windows authentication failure leaves the portal locked. The command file and Windows security provider could not run on Linux.
 
 Exercise the Employee window, desktop shortcut, address display, password entry, nested folders, read-only access, automatic Explorer launch and free-letter selection. Try multiple mounts, expiry, Lock all, logout, loss of connectivity, blocked saves, window close and a missing driver. Verify cookie isolation across accounts and check that stale mounts disappear. These tests require Windows.
 
