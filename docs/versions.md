@@ -12,6 +12,10 @@
 
 **1.0.0 · Previous lab build.** Commit `6b46468` required an authenticator for all roles. The original ZIP had SHA-256 `7845d148be702333aa4f44517a861ce8fdbbffbc8e8c7c93a7a6799f7ea62aec`.
 
+## Separate update tool
+
+[Update-SQI 1.0.0](updating.md) is a standalone, framework-dependent Windows x64 console executable for .NET 10. It is distributed separately from the four application programs. The first compatible patch updates 1.3.0 to 1.4.0. The existing full release ZIPs are unchanged.
+
 ## Runtime and build record
 
 - The four `*.runtimeconfig.json` files specify Microsoft.NETCore.App 10.0.0. Employee also requests Microsoft.WindowsDesktop.App 10.0.0. The server requests Microsoft.AspNetCore.App 10.0.0. These are runtime baselines. Install a supported 10.0.x servicing patch.

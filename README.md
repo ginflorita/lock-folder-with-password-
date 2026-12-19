@@ -7,6 +7,10 @@ SQI Folder Security is a Windows 11 x64 lab prototype for opening protected fold
 > [!WARNING]
 > **Use dummy files in an isolated VM.** This unsigned build has yet to pass Windows driver and Microsoft Office testing. An editor can report a successful save before the server accepts the new version. Verify each change in the portal before closing the drive.
 
+## Already installed at D:\SQI-Windows-Lab?
+
+[Download Update-SQI.exe once](https://github.com/ginflorita/lock-folder-with-password-/raw/refs/heads/main/artifacts/Update-SQI.exe) and follow the [in-place update guide](docs/updating.md). Double-click the updater to check for compatible patches. It offers the changed files for 1.3.0 → 1.4.0 and skips the patch download when current. Save work, stop SQI and back up your data before applying updates. Keep your existing Windows owner and data folder.
+
 ## New in 1.4.0
 
 **Already using 1.3.0?** Save and close all documents, disconnect drives, stop the server with Ctrl+C and take an [offline backup](docs/backup-restore.md). Extract this ZIP into a fresh folder. Keep your Windows account, data location, HTTPS settings and approved client address. Start the new **Server\SQI.FolderSecurity.Server.exe** directly. Skip LabAdmin setup for an already linked owner. Open https://localhost:5443 and sign in with Windows. This update requires no database schema changes.
