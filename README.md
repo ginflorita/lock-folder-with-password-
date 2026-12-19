@@ -2,14 +2,23 @@
 
 SQI Folder Security is a Windows 11 x64 lab prototype for opening protected folders in File Explorer. Employees sign in with a username and passphrase, then unlock an assigned folder with its own passphrase. Administrators and auditors also enter an authenticator code. The client mounts that folder as a drive in the current Windows session. Administrators manage access and review activity in a browser.
 
-**[Download the Windows lab ZIP · 7.1 MiB](https://github.com/ginflorita/lock-folder-with-password-/raw/refs/heads/main/artifacts/SQI-Windows-Lab.zip)** · [Setup guide](docs/deployment.md) · [Versions](docs/versions.md) · [Test results](docs/test-matrix.md)
+**[Download the Windows lab ZIP · 7.3 MiB](https://github.com/ginflorita/lock-folder-with-password-/raw/refs/heads/main/artifacts/SQI-Windows-Lab.zip)** · [Setup guide](docs/deployment.md) · [Versions](docs/versions.md) · [Test results](docs/test-matrix.md)
 
 > [!WARNING]
 > **Use dummy files in an isolated VM.** This unsigned build has yet to pass Windows driver and Microsoft Office testing. An editor can report a successful save before the server accepts the new version. Verify each change in the portal before closing the drive.
 
-## Upgrading from 1.0.0
+## Start the employee app
 
-**Version 1.1.0 removes the authenticator requirement for employees.** Close files and unmount drives, stop the old server and make an [offline backup](docs/backup-restore.md). Extract the new ZIP into a fresh folder. Use the updated Server and Drive together, under the same Windows accounts as before. Keep the server’s existing `SQI_HOME` setting or the same default profile. **Skip initialization for an existing installation.** Existing employees can sign in immediately with their passphrases. See the [sign-in policy](docs/adr/003-employee-login.md).
+1. Have IT start the **1.2.0 Server** and assign a test folder. See [first setup](#first-run-on-one-windows-vm) or [a second PC](docs/network.md).
+2. Open the extracted **Employee** folder and double-click **SQI.FolderSecurity.Employee.exe** as a standard Windows user. Check the server address shown at the top.
+3. Sign in with your employee username and account passphrase. Choose **Unlock** and enter the separate folder passphrase. File Explorer opens automatically if you have drive access. Keep SQI open while you work.
+4. Save and verify your changes, close documents, then choose **Lock all** or **Sign out**. These controls affect this app session only.
+
+For a desktop shortcut, right-click the employee executable, choose **Show more options → Send to → Desktop (create shortcut)**. Leave the program files together.
+
+## Upgrading from 1.0.0 or 1.1.0
+
+**Version 1.2.0 adds a Windows employee window and optional network access.** The server stays local by default. Close files and unmount drives, stop the old server and make an [offline backup](docs/backup-restore.md). Extract the new ZIP into a fresh folder. Use the updated Server and Employee apps together, under the same Windows accounts as before. Keep the server’s existing `SQI_HOME` setting or the same default profile. **Skip initialization for an existing installation.** Existing employees can sign in immediately with their passphrases. See the [sign-in policy](docs/adr/003-employee-login.md).
 
 ## What the app protects
 
@@ -22,7 +31,7 @@ SQI stores uploaded files and their versions in a private database. It leaves ex
 
 ## Download and verify
 
-1. [Open the ZIP on GitHub](artifacts/SQI-Windows-Lab.zip) and select **Download raw file**, or use the direct link above. The ZIP contains three programs, documentation and two PowerShell scripts.
+1. [Open the ZIP on GitHub](artifacts/SQI-Windows-Lab.zip) and select **Download raw file**, or use the direct link above. The ZIP contains four programs, documentation and two PowerShell scripts.
 2. In PowerShell, from the download directory, check the SHA-256 digest. Stop if it differs from the value below.
 3. Select **Extract All** in File Explorer. Keep each executable with its accompanying files. The package has no automatic installer.
 
@@ -31,18 +40,18 @@ Get-FileHash .\SQI-Windows-Lab.zip -Algorithm SHA256
 ```
 
 ```text
-9274f7e5cd4293d7f16a4ad506aff967a9a8964fd27737dff16812f3b3de27a3
+b6b9d356ebbf18c2d5f978f3d11a0748b35b58ab56ceedf6b6e5d530d8947469
 ```
 
-The digest identifies this 1.1.0 lab ZIP. It cannot establish publisher identity.
+The digest identifies this 1.2.0 lab ZIP. It cannot establish publisher identity.
 
 ## Versions and requirements
 
 | Component | Version or requirement |
 | --- | --- |
-| SQI Server, Drive and Provisioning | **1.1.0** in the application manifests. Lab status, unsigned |
+| SQI Server, Employee, Drive and Provisioning | **1.2.0** in the application manifests. Lab status, unsigned |
 | Target | Windows 11 x64, `win-x64`, framework-dependent |
-| Runtime | [ASP.NET Core Runtime 10 x64](https://dotnet.microsoft.com/en-us/download/dotnet/10.0) for the server and .NET Runtime 10 x64 for the client. Use a supported security patch |
+| Runtime | [ASP.NET Core Runtime 10 x64](https://dotnet.microsoft.com/en-us/download/dotnet/10.0) for the server and .NET **Desktop Runtime 10 x64** for Employee. Use a supported security patch |
 | Build and test environment | .NET SDK 10.0.405, runtime 10.0.16, Debian 13 x64 |
 | File Explorer integration | DokanNet 2.3.0.3 bundled. Separately install an approved, compatible signed [Dokany 2.x driver](https://github.com/dokan-dev/dokany/releases) |
 | Identity and database | ASP.NET Core Identity EF stores and EF Core SQLite 10.0.16 |
@@ -50,7 +59,7 @@ The digest identifies this 1.1.0 lab ZIP. It cannot establish publisher identity
 | Upload screening | A current [ClamAV](https://docs.clamav.net/) installation with updated signatures and local `clamd` |
 | Optional tools | GnuPG for encrypted snapshots and PowerShell 7 for the drive test |
 
-See the [complete dependency inventory](docs/versions.md) for all packages declared by the three programs. This repository currently distributes the compiled ZIP and documentation. The SDK and build tools are listed for traceability.
+See the [complete dependency inventory](docs/versions.md) for all packages declared by the four programs. This repository currently distributes the compiled ZIP and documentation. The SDK and build tools are listed for traceability.
 
 ## First run on one Windows VM
 
@@ -81,13 +90,9 @@ Open `https://localhost:5443` in a browser on the VM. Stop if the certificate is
 
 ### 4. Mount the drive and verify a save
 
-In the employee's non-elevated Windows session, open PowerShell in the extracted folder. Substitute a free drive letter for `X` if needed.
+In a separate, non-elevated Windows desktop session, follow [the employee steps](#start-the-employee-app) as **LabEditor**. Choose **LabFiles**. The app picks a free drive letter starting with X. A folder with List permission alone can reveal permitted children after unlocking. Drive access also requires Export.
 
-```powershell
-.\Drive\SQI.FolderSecurity.Drive.exe https://localhost:5443 X
-```
-
-Sign in as **LabEditor** with just the username and passphrase. For an administrator or auditor drive session, append `--mfa` after the drive letter and supply the code when prompted. Select **LabFiles** to unlock it, then select it again to mount it. Keep the console open. Create a small text file in `X:\`, save it, then check the new version in the portal using a separate sign-in and unlock. Close all files before pressing **Q** in the drive console. Remount and verify the contents.
+Create a small text file on the drive. Save and verify the latest version in the portal with a separate sign-in and unlock. Close the file, lock the drive and reopen it to check persistence. The [setup guide](docs/deployment.md) also covers the optional console drive client.
 
 ## Limits and troubleshooting
 
@@ -105,10 +110,11 @@ Each drive shows one flat folder. Offline editing, cross-folder moves and simult
 
 ## Verification and operations
 
-The recorded Release build had **0 errors and 0 warnings**. **19 tests passed, 2 Windows tests were skipped and 0 failed** on Linux. The integration tests simulated a temporary-file replacement through the server API using a test scanner. Actual Windows mounting, Word and Excel saves, real antivirus behavior, SMB isolation, multi-user load and signed installation remain open checks.
+The recorded Release build had **0 errors and 0 warnings**. **36 tests passed, 2 Windows tests were skipped and 0 failed** on Linux. The integration tests simulated a temporary-file replacement through the server API using a test scanner. The new desktop UI, actual Windows mounting, Word and Excel saves, real antivirus behavior, SMB isolation, multi-user load and signed installation remain open checks.
 
 | Guide | Use it for |
 | --- | --- |
+| [Second PC setup](docs/network.md) | Private listener, trusted certificate and server.txt configuration |
 | [Architecture](docs/architecture.md) and [drive design](docs/adr/002-native-drive.md) | Session isolation, policy inheritance and save behavior |
 | [Security operations](docs/security.md) and [threat model](docs/threat-model.md) | Storage permissions, client caches, key handling and audit limitations |
 | [Backup and restore](docs/backup-restore.md) | Offline GnuPG snapshots, integrity checks and Windows DPAPI recovery constraints |

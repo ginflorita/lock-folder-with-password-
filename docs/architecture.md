@@ -9,6 +9,10 @@ The [native drive](adr/002-native-drive.md) and Razor Pages portal use the same 
 - Server/Files.cs uses an 8 MiB per-file cap and a 1 GiB aggregate version quota. A private SQLite database stores all versions, including deleted content, as blobs. A single transaction covers metadata, SHA-256 digest, bytes and the success audit event. This deliberately replaces a multi-file staging journal. Uploads are memory-buffered, scanned by local clamd and committed only after a clean result. Downloads verify integrity and recheck permissions between 64 KiB writes. No browser static file root maps to storage.
 - Provisioning performs offline planning and encrypted backup/restore. Existing shares remain outside the project. The server is single-host and uses loopback HTTPS by default.
 
+## Windows employee application
+
+The WPF client and optional drive console share the Dokan adapter. The GUI creates one cookie container per login and a separate drive client for each mounted folder. Access checks run on drive operations and periodically while mounted. Polling does not extend idle timeouts. Access loss disconnects the affected drive. Lock all clears protected folder grants for this login. Sign-out ends the session and discards local cookies. A separate [network listener](network.md) requires an explicit interface, client list and TLS certificate.
+
 ## Limitations
 
 The write gate serializes logins and mutations including scans. A slow scan can temporarily block other changes. There is no automatic purge or account deletion. Quota includes historical versions. Display names use a restricted ASCII subset up to 120 characters, and folder names are globally unique. Monitor free space and backup growth. Simultaneous use by 15–20 clients is unproven. Do not place the database on a mapped drive, synced folder or SMB volume.
